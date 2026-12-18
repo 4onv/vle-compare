@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VLE Compare · Binary vapor–liquid equilibrium</title>
+<style>
+:root{--ink:#172f3a;--sub:#47616a;--rule:#cad3ce;--paper:#faf9f5;--a:#354db8;--b:#b44216;--green:#10685f;--mono:Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+main,header{max-width:1300px;margin:auto;padding:0 4%}
+header,.row,.brand,nav,.settings,form,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{padding-block:20px;border-bottom:1px solid var(--rule)}
+.brand{font:bold 27px Georgia,serif;letter-spacing:-1px}
+h1,h2{margin:0;font:normal 32px/1.22 Georgia,serif;letter-spacing:-.7px}
+h2{font-size:25px}
+p{margin:6px 0;color:var(--sub)}
+button,input,select,.action{font:inherit;max-width:100%;color:var(--ink);border:1px solid #9caeab;background:white;border-radius:4px;padding:8px 13px}
+button,select,.action{cursor:pointer;font-size:14px;font-weight:550;text-decoration:none}
+button:hover,.action:hover,select:hover{background:#e8eeeb}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.primary:hover{background:#265669}
+:focus-visible{outline:3px solid #1578b6;outline-offset:3px}
+button:disabled{cursor:default;opacity:.5}
+nav{gap:8px}
+.settings{padding:20px 0 15px;justify-content:space-between;border-bottom:1px solid var(--ink)}
+#source{color:var(--green);font-weight:650}
+#meta{font:14px var(--mono);margin-top:4px}
+label{font-size:14px;font-weight:550}
+input{font:15px var(--mono);width:87px;padding:8px}
+label input{margin-left:4px}
+.panels{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:32px;padding-block:25px}
+article,aside{min-width:0}
+aside{border-left:1px solid var(--rule);padding-left:24px}
+.legend{margin-top:12px;font-size:14px;gap:21px}
+.atlas{color:var(--a)}
+.birch{color:var(--b)}
+#chart{width:100%;display:block;touch-action:pan-y;cursor:crosshair}
+#chart text{font:12px var(--mono);fill:var(--sub)}
+#chart .axis{font:14px system-ui}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font:14px/1.4 var(--mono);font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;border-bottom:1px solid var(--rule);text-align:right}
+th,td:first-child{font:550 14px/1.5 "Segoe UI",system-ui,sans-serif}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+#scores{margin:12px 0 14px}
+#scores th{max-width:108px;white-space:normal;overflow-wrap:anywhere}
+#scores td{padding-block:9px}
+#scores td:first-child{color:var(--sub);font-weight:400}
+.note{font-size:14px;line-height:1.55}
+#scan{background:#e9f0ed;border-block:1px solid #a4bab2;padding:18px 22px}
+#scan h2{font-size:23px}
+#scan p{margin:10px 0 0;color:var(--ink);overflow-wrap:anywhere}
+#scan table{margin-top:10px}
+#scan td,#scan th{border-color:#c6d7d1}
+#scan tr:last-child td{border:none}
+.bad{color:#982e0b;font-weight:700}
+.scroll{overflow:auto}
+#observations{margin-top:27px}
+#data{margin-top:12px}
+#data button{font:inherit;padding:4px 10px;color:var(--ink)}
+#data td:first-child{padding-left:6px}
+#data tr.active,#data tbody tr:hover{background:#e2ede8}
+#data tr.active td:first-child{box-shadow:inset 3px 0 var(--green)}
+details,footer{margin:26px 0}
+details{max-width:840px}
+summary{cursor:pointer;font-weight:600}
+footer{padding-top:18px;border-top:1px solid var(--rule);font-size:14px;color:var(--sub)}
+a{color:var(--green)}
+dialog{border:none;border-radius:7px;width:min(850px,96vw);padding:26px;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#12293788}
+textarea{font:14px/1.65 var(--mono);width:100%;padding:10px;white-space:pre;margin:14px 0}
+#file{width:100%;background:transparent;border:0;padding-left:0;font:14px system-ui}
+#error,#notice{color:#962a0b}
+#notice:empty{display:none}
+[hidden]{display:none!important}
+@media(max-width:1030px){.panels{grid-template-columns:minmax(0,1fr) 310px;gap:16px}aside{padding-left:15px}.settings{align-items:start}}
+@media(max-width:850px){.panels{grid-template-columns:100%}aside{padding:0;border:none}form{gap:8px}.legend{gap:11px}#scan{padding:14px}h1{font-size:27px}header{gap:15px}nav button,nav .action{padding:8px 10px}#chart{margin-top:4px}}
+@media print{header,main{padding:0}body{background:white;color:black}nav,.settings form,button:not(#data button),select,footer,details{display:none}.panels{grid-template-columns:minmax(0,1fr) 300px;gap:10px}aside{padding:0}#scan,.panels,tr{break-inside:avoid}.scroll{overflow:visible}th,td{font-size:11px;padding:5px}#observations{break-before:page}#data button{border:0;padding:0}#data th{white-space:normal;overflow-wrap:anywhere}}
+</style></head>
+<body><header><div class="brand"><svg aria-hidden="true" width="40" height="34" viewBox="0 0 40 34" fill="none"><path d="M2 1V31H39M2 31L37 3" stroke="#172f3a" stroke-width="1.5"/><path d="M2 31Q6 4 37 3" stroke="#354db8" stroke-width="3"/><path d="M2 31Q33 30 37 3" stroke="#b44216" stroke-width="3"/></svg>VLE Compare</div>
+<nav><button id="edit">Import data</button><button id="print">Print</button><a id="save" download="vle-residuals.csv" class="action primary">Export CSV ↓</a></nav></header>
+<main>
+<div class="settings"><div><div id="source"></div><div id="meta"></div></div>
+<form id="filters"><label>Min x <input id="lo" value="0" inputmode="decimal"></label><label>Max x <input id="hi" value="1" inputmode="decimal"></label><label>± band <input id="band" value="0.005" inputmode="decimal"></label>
+<button class="primary">Apply</button><button type="button" id="reset">Reset</button></form></div>
+<p role="status" id="notice"></p>
+<div class="panels">
+<article><div class="row"><h1 id="heading">Vapor enrichment</h1>
+<select aria-label="Plot quantity" id="mode"><option value="enrichment">y − x</option><option value="dy">y residual</option><option value="dT">T residual (K)</option></select></div>
+<div class="legend" id="legend"></div>
+<svg id="chart" role="img" aria-label="Comparison across liquid mole fraction. Use the row controls below to inspect exact values."></svg>
+<p class="note" id="caption"></p></article>
+<aside><h2>Fit comparison</h2><div class="scroll"><table id="scores"></table></div>
+<p class="note" id="basis"></p><p class="note">Residuals are prediction minus reference. Each row carries equal weight.</p></aside></div>
+<section id="scan"><div class="row"><h2 id="picked"></h2><nav><button id="prev" aria-label="Previous point">←</button><button id="next" aria-label="Next point">→</button><button id="flag">Next reversal</button></nav></div>
+<p id="finding" aria-live="polite"></p><div class="scroll"><table id="detail"></table></div></section>
+<section id="observations"><div class="row"><h2>Paired observations</h2><label><input type="checkbox" style="width:auto" id="only"> Reversals only</label></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Data rows"><table id="data"></table></div></section>
+<details><summary>Interpretation and input assumptions</summary>
+<p>For one binary mixture at one pressure, use the same component for the liquid mole fraction x and vapor mole fraction y. Supply bubble temperatures in kelvin. Positive y − x means the vapor is richer in this component.</p>
+<p>The neutral band includes both endpoints. A reversal requires the reference and prediction to lie on opposite sides outside the band. Reference points in the band are unresolved. A prediction inside the band for a resolved reference is counted separately. The band does not filter the error metrics.</p>
+<p>Model scores depend on the sampled range and repeat measurements. These observations alone cannot establish an azeotrope, check thermodynamic consistency or qualify a model for design.</p></details>
+<footer class="row">VLE Compare 0.1.0 · Data stays in your browser<a href="https://github.com/4onv/vle-compare">Input format, method and CLI ↗</a></footer></main>
+<dialog id="editor" aria-labelledby="inputTitle"><div class="row"><h2 id="inputTitle">Import a binary isobar</h2><button id="cancel">Cancel</button></div>
+<p>Paste CSV or a tab-separated selection. Use absolute pressure in kPa, x and y as mole fractions of the same component, and temperatures in K. Rename the two model pairs in the header. All eight columns are required.</p>
+<input id="file" type="file" accept=".csv,.tsv,.txt" aria-label="Read local table">
+<textarea id="raw" rows="12" spellcheck="false" aria-label="Paired data"></textarea>
+<p id="error" role="alert"></p>
+<div class="row"><button id="demo">Load synthetic example</button><button id="apply" class="primary">Compare models</button></div></dialog>
+<script type="text/plain" id="example">P_kPa,x,y,T_K,y_Atlas,T_Atlas_K,y_Birch,T_Birch_K
+101.325,0.04,0.112,367.8,0.118,367.4,0.141,368.0
+101.325,0.10,0.241,361.4,0.248,361.0,0.270,361.5
+101.325,0.18,0.363,357.0,0.368,356.6,0.388,357.1
+101.325,0.26,0.442,353.8,0.448,353.4,0.459,353.6
+101.325,0.36,0.501,351.2,0.508,350.9,0.518,351.4
+101.325,0.46,0.554,349.4,0.556,349.1,0.560,349.5
+101.325,0.54,0.597,348.1,0.601,348.0,0.6,348.1
+101.325,0.62,0.643,347.3,0.657,347.4,0.645,347.2
+101.325,0.68,0.683,347.1,0.706,347.2,0.687,347.0
+101.325,0.72,0.707,347.3,0.729,347.1,0.705,347.3
+101.325,0.78,0.750,347.9,0.769,347.3,0.747,348.1
+101.325,0.84,0.802,349.0,0.811,348.5,0.798,349.1
+101.325,0.92,0.882,351.9,0.888,351.4,0.884,351.8
+101.325,0.97,0.950,355.1,0.954,354.7,0.948,355.3</script>
+<script src="vle.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const sample=$('example').textContent.trim();
+let raw=sample, report, selected, flags, coordinates;
+const f=n=>Math.abs(n)>0&&Math.abs(n)<0.0001?n.toExponential(2):String(+n.toFixed(5));
+const signed=n=>(n>0?'+':'')+n;
+const reversed=r=>r.predictions.some(p=>p.status==='opposite');
+function table(id,headers){
+  const el=$(id);el.replaceChildren();
+  const head=el.createTHead().insertRow();
+  for(const label of headers){
+    const th=document.createElement('th');th.textContent=label;head.append(th);
+  }
+  return el.createTBody();
+}
+function cells(body,values){
+  const tr=body.insertRow();
+  for(const v of values){
+    const td=tr.insertCell();td.textContent=v;
+    if(v==='opposite')td.className='bad';
+  }
+  return tr;
+}
+function plot(){
+  const mode=$('mode').value, lift=mode==='enrichment',svg=$('chart');
+  const W=Math.max(260,svg.clientWidth),H=348,L=70,R=W-21,B=293,U=21;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  $('heading').textContent=lift?'Vapor enrichment':mode==='dy'?'Vapor composition error':'Temperature error (K)';
+  $('caption').textContent=lift?'Above zero, the vapor is richer in the selected component. The shaded band marks unresolved direction. Select a point to inspect it.':'The zero line marks agreement with the reference. Select a point to inspect the paired values.';
+  const all=report.rows.flatMap(r=>r.predictions.map(p=>p[mode]).concat(lift?[r.enrichment]:[]));
+  const max=Math.max(lift?report.band:0,...all,0),min=Math.min(lift?-report.band:0,...all,0);
+  const step0=(max-min||0.01)/5,base=10**Math.floor(Math.log10(step0));
+  const step=[1,2,2.5,5,10].find(n=>n*base>=step0)*base;
+  const top=Math.max(1,Math.ceil(max/step)),bot=Math.min(-1,Math.floor(min/step));
+  const x=v=>L+(R-L)*(report.min===report.max ? 0.5 : (v-report.min)/(report.max-report.min));
+  const y=v=>U+(B-U)*(top-v/step)/(top-bot);
+  let s='<rect x="'+L+'" y="'+U+'" width="'+(R-L)+'" height="'+(B-U)+'" fill="#fff"/>';
+  const line=(a,b,c,d,color,extra='')=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+color+'" '+extra+'/>';
+  const label=(a,b,t,anchor='middle')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'">'+t+'</text>';
+  if(lift)s+='<rect x="'+L+'" y="'+y(report.band)+'" width="'+(R-L)+'" height="'+(y(-report.band)-y(report.band))+'" fill="#deeae6"/>';
+  const narrow=report.max-report.min<0.001;
+  const ticks=report.min===report.max?0:narrow?1:W>600?10:4;
+  for(let j=0;j<=ticks;j++){
+    const v=report.min+(report.max-report.min)*j/(ticks||1);
+    const anchor=!j?'start':j===ticks?'end':'middle';
+    s+=line(x(v),U,x(v),B,'#e2e7e5')+label(x(v),B+19,narrow?(j?report.max:report.min):f(v),ticks?anchor:'middle');
+  }
+  for(let j=bot;j<=top;j++){
+    const h=y(j*step);
+    s+=line(L,h,R,h,j?'#d8e0dd':'#39545b')+label(L-8,h+4,f(j*step),'end');
+  }
+  s+='<text class="axis" x="'+((L+R)/2)+'" y="338" text-anchor="middle">Liquid mole fraction, x</text>';
+  const axis=x(selected.x);
+  s+=line(axis,U,axis,B,'#1e454e','stroke-dasharray="4 3"');
+  coordinates=[];
+  for(const r of report.rows){
+    const a=x(r.x);
+    for(const [i,p] of r.predictions.entries()){
+      const b=y(p[mode]);
+      if(p.status==='opposite'&&lift)s+='<circle cx="'+a+'" cy="'+b+'" r="11" fill="#ffeaca" stroke="#904007"/>';
+      s+=i?'<path d="M'+a+' '+(b-6)+'l6 11h-12z" fill="#b44216"/>':'<rect x="'+(a-4)+'" y="'+(b-4)+'" width="8" height="8" fill="#354db8"/>';
+      coordinates.push({a,b,r});
+    }
+    if(lift){
+      const b=y(r.enrichment);
+      s+='<circle cx="'+a+'" cy="'+b+'" r="5.3" stroke="#172f3a" stroke-width="1.7" fill="none"/>';
+      coordinates.push({a,b,r});
+    }
+  }
+  svg.innerHTML=s;
+}
+$('chart').onclick=e=>{
+  const rect=$('chart').getBoundingClientRect();
+  const dist=p=>Math.hypot(e.clientX-rect.left-p.a,e.clientY-rect.top-p.b);
+  inspect(coordinates.reduce((a,b)=>dist(a)<=dist(b)?a:b).r);
+};
+function inspect(r){
+  selected=r;
+  $('picked').textContent='x = '+r.x+'  ·  row '+r.row;
+  const bad=r.predictions.filter(p=>p.status==='opposite');
+  const ref=Math.abs(r.enrichment)<=report.band?'within the band':r.enrichment>0?'richer in the vapor':'leaner in the vapor';
+  $('finding').textContent='The reference is '+ref+' (y − x = '+signed(r.enrichment)+'). '+
+    (bad.length?bad.map(p=>p.name).join(' and ')+(bad.length>1?' predict':' predicts')+' the opposite direction.':'');
+  const t=table('detail',['Series','Vapor y','T (K)','y − x','y error','T error (K)','Direction']);
+  cells(t,['Reference',r.y,r.T,signed(r.enrichment),'—','—',ref]);
+  for(const p of r.predictions)cells(t,[p.name,p.y,p.T,signed(p.enrichment),signed(p.dy),signed(p.dT),p.status]);
+  $('prev').disabled=r===report.rows[0];$('next').disabled=r===report.rows.at(-1);
+  $('flag').disabled=!flags.length;
+  $('flag').textContent=flags.length>1?'Next reversal':'Show reversal';
+  for(const tr of $('data').tBodies[0].rows)tr.classList.toggle('active',+tr.dataset.row===r.row);
+  plot();
+}
+function ledger(){
+  const [a,b]=report.scores.map(s=>s.name);
+  const t=table('data',['Row','x','y','T (K)',a+' y error',a+' ΔK',b+' y error',b+' ΔK','Reversal']);
+  for(const r of $('only').checked?flags:report.rows){
+    const tr=cells(t,['',r.x,r.y,r.T,...r.predictions.flatMap(p=>[signed(p.dy),signed(p.dT)]),
+      r.predictions.filter(p=>p.status==='opposite').map(p=>p.name).join(', ')||'—']);
+    tr.dataset.row=r.row;
+    if(reversed(r))tr.lastChild.className='bad';
+    const btn=document.createElement('button');btn.textContent=r.row;
+    btn.setAttribute('aria-label','Inspect row '+r.row);
+    btn.onclick=()=>{inspect(r);$('scan').scrollIntoView({block:'center'})};
+    tr.cells[0].append(btn);
+    tr.classList.toggle('active',r===selected);
+  }
+}
+function render(text,opts){
+  const next=VLE.compare(text,...opts);
+  report=next;raw=text;flags=report.rows.filter(reversed);
+  const synthetic=raw.trim().replaceAll('\r','')===sample;
+  $('source').textContent=synthetic?'Synthetic binary mixture':'Imported binary mixture';
+  $('meta').textContent=report.pressureKPa+' kPa · '+report.rows.length+' of '+report.total+' points · '+report.min+' ≤ x ≤ '+report.max;
+  $('notice').textContent='';
+  const names=report.scores.map(s=>s.name);
+  $('legend').replaceChildren();
+  for(const [i,name] of ['○ Reference','■ '+names[0],'▲ '+names[1]].entries()){
+    const el=document.createElement('b');el.textContent=name;el.className=['ref','atlas','birch'][i];$('legend').append(el);
+  }
+  $('legend').firstChild.hidden=$('mode').value!=='enrichment';
+  const t=table('scores',['Metric',...names]);
+  $('scores').tHead.rows[0].cells[1].className='atlas';
+  $('scores').tHead.rows[0].cells[2].className='birch';
+  for(const [label,get] of [['y RMSE',s=>f(s.y.rmse)],['y bias',s=>f(s.y.bias)],['T RMSE (K)',s=>f(s.T_K.rmse)],['T bias (K)',s=>f(s.T_K.bias)],['Reversals',s=>s.opposite],['Model in band',s=>s.modelInBand],['Direction agrees',s=>s.agrees]]){
+    const row=cells(t,[label,...report.scores.map(get)]);
+    if(label==='Reversals')for(const td of row.cells)if(+td.textContent>0)td.className='bad';
+  }
+  $('basis').textContent='Reference points within ±'+report.band+' of y = x ('+report.scores[0].referenceInBand+' of '+report.rows.length+') count toward errors only.';
+  $('only').checked=false;$('only').disabled=!flags.length;
+  ledger();inspect(flags[0]||report.rows[0]);
+  const a=$('save');if(a.href)URL.revokeObjectURL(a.href);
+  a.href=URL.createObjectURL(new Blob([VLE.csv(report,synthetic)],{type:'text/csv'}));
+  a.hidden=false;$('print').disabled=false;
+}
+function reset(text){
+  render(text,[]);
+  $('lo').value='0';$('hi').value='1';$('band').value='0.005';
+}
+$('prev').onclick=()=>inspect(report.rows[report.rows.indexOf(selected)-1]);
+$('next').onclick=()=>inspect(report.rows[report.rows.indexOf(selected)+1]);
+$('flag').onclick=()=>inspect(flags.find(r=>report.rows.indexOf(r)>report.rows.indexOf(selected))||flags[0]);
+$('mode').onchange=()=>{$('legend').firstChild.hidden=$('mode').value!=='enrichment';plot()};
+$('only').onchange=ledger;
+$('filters').oninput=()=>{$('notice').textContent='Apply the new settings to update this comparison.';$('save').hidden=true;$('print').disabled=true};
+$('filters').onsubmit=e=>{
+  e.preventDefault();
+  try{render(raw,['lo','hi','band'].map(id=>$(id).value.trim()))}
+  catch(err){$('notice').textContent=err.message+' Showing the last valid result.'}
+};
+$('reset').onclick=()=>reset(raw);
+$('print').onclick=()=>window.print();
+$('edit').onclick=()=>{$('raw').value=raw;$('error').textContent='';$('editor').showModal()};
+$('cancel').onclick=()=>$('editor').close();
+$('demo').onclick=()=>{$('raw').value=sample;$('error').textContent=''};
+$('apply').onclick=()=>{
+  try{reset($('raw').value);$('editor').close()}
+  catch(err){$('error').textContent=err.message}
+};
+$('file').onchange=async()=>{
+  const file=$('file').files[0];if(!file)return;
+  $('apply').disabled=true;
+  try{
+    if(file.size>250000)throw Error('Use a file up to 250 kB.');
+    $('raw').value=await file.text();$('error').textContent='';
+  }catch(e){$('error').textContent=e.message}
+  finally{$('file').value='';$('apply').disabled=false}
+};
+reset(sample);
+new ResizeObserver(plot).observe($('chart'));
+</script></body></html>
